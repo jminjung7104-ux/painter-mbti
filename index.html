@@ -391,6 +391,11 @@ const PAINTERS = {
 
 /* 실제 작품 이미지 (위키미디어 공용, 퍼블릭 도메인) */
 const ART = {
+ "ENTJ": {
+  "src": "art-entj.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Campbell%27s_Soup_Cans_by_Andy_Warhol.jpg",
+  "credit": "작품: 미국 저작권 갱신이 안 되어 퍼블릭 도메인 · 사진: Brandon Fick (CC BY 2.0)"
+ },
  "ISTJ": {
   "src": "art-istj.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg"
@@ -453,10 +458,6 @@ const ART_LINKS = {
  "INTP": {
   "url": "https://collections.lacma.org/object/31931",
   "museum": "LA 카운티 미술관(LACMA)"
- },
- "ENTJ": {
-  "url": "https://www.moma.org/collection/works/79809",
-  "museum": "뉴욕 현대미술관(MoMA)"
  }
 };
 
@@ -562,7 +563,7 @@ function renderResult(type, stat) {
   const artBox = $("rArt"), extra = $("rArtExtra");
   if (ART[type]) {
     artBox.innerHTML = `<div class="frame real"><img src="${ART[type].src}" alt="${p.name}, ${p.work}"></div>`;
-    extra.innerHTML = `<p class="credit">이미지: <a href="${ART[type].source}" target="_blank" rel="noopener">Wikimedia Commons</a> (퍼블릭 도메인)</p>`;
+    extra.innerHTML = `<p class="credit">이미지: <a href="${ART[type].source}" target="_blank" rel="noopener">Wikimedia Commons</a> (${ART[type].credit || "퍼블릭 도메인"})</p>`;
   } else {
     artBox.innerHTML = '<div class="frame" style="margin:0 auto"><div class="canvas" id="rCanvas"></div></div>';
     paint($("rCanvas"), p.palette, typeIndex + 3, false);
