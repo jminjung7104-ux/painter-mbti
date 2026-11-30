@@ -111,6 +111,15 @@
     border: 3px solid #f5ead0; box-shadow: inset 0 0 18px rgba(0,0,0,.25);
   }
   .canvas span { position: absolute; display: block; filter: blur(1px); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+  .art-wrap { text-align: center; margin: 26px 0 10px; }
+  .frame.real { display: inline-block; width: auto; max-width: 100%; margin: 0; }
+  .frame.real img { display: block; max-width: 100%; max-height: 360px; width: auto; height: auto; border: 3px solid #f5ead0; background: #eee; }
+  .art-note { font-size: 12.5px; color: var(--muted); text-align: center; margin: -14px 0 22px; word-break: keep-all; }
+  .art-link { display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: 99px; border: 1.5px solid var(--gold); color: var(--gold-dark); font-weight: 700; text-decoration: none; font-size: 13px; }
+  .art-link:hover { background: #faf3e3; }
+  .credit { font-size: 11px; color: #a39783; text-align: center; margin: -20px 0 24px; }
+  .credit a { color: inherit; }
+  .g-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .plaque { text-align: center; font-size: 12px; color: var(--gold-dark); margin-bottom: 26px; }
 
   .section-title { font-size: 15px; font-weight: 800; margin: 28px 0 12px; display: flex; align-items: center; gap: 8px; }
@@ -213,8 +222,9 @@
       <h2 class="result-name serif" id="rName"></h2>
       <p class="result-meta" id="rMeta"></p>
 
-      <div class="frame"><div class="canvas" id="rCanvas"></div></div>
+      <div class="art-wrap" id="rArt"></div>
       <p class="plaque" id="rWork"></p>
+      <div id="rArtExtra"></div>
 
       <h3 class="section-title">이런 사람이에요</h3>
       <p class="desc" id="rDesc"></p>
@@ -378,6 +388,78 @@ const PAINTERS = {
     palette: ["#ff4f9a", "#ffd93b", "#29b6e8", "#e8402f"] },
 };
 
+
+/* 실제 작품 이미지 (위키미디어 공용, 퍼블릭 도메인) */
+const ART = {
+ "ISTJ": {
+  "src": "art-istj.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg"
+ },
+ "ISFJ": {
+  "src": "art-isfj.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg"
+ },
+ "INFJ": {
+  "src": "art-infj.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Composition_VII_-_Wassily_Kandinsky,_GAC.jpg"
+ },
+ "INTJ": {
+  "src": "art-intj.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg"
+ },
+ "ISTP": {
+  "src": "art-istp.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Paul_C%C3%A9zanne_-_Montagne_Saint-victoire_-_Google_Art_Project.jpg"
+ },
+ "ISFP": {
+  "src": "art-isfp.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_1906,_Ryerson.jpg"
+ },
+ "INFP": {
+  "src": "art-infp.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg"
+ },
+ "ESTP": {
+  "src": "art-estp.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Caravaggio_%E2%80%94_The_Calling_of_Saint_Matthew.jpg"
+ },
+ "ESFP": {
+  "src": "art-esfp.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Renoir,_Pierre-Auguste_-_Dance_at_Le_Moulin_de_la_Galette,_1876.jpg"
+ },
+ "ENFP": {
+  "src": "art-enfp.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Henri_Matisse_-_Dance_II_(Hermitage_Museum).jpg"
+ },
+ "ESTJ": {
+  "src": "art-estj.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_-_The_Descent_from_the_Cross_(Antwerp_Cathedral).jpg"
+ },
+ "ESFJ": {
+  "src": "art-esfj.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Danwon_Ssireum.jpg"
+ },
+ "ENFJ": {
+  "src": "art-enfj.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg"
+ }
+};
+/* 저작권 보호 작품: 미술관 공식 페이지로 연결 */
+const ART_LINKS = {
+ "ENTP": {
+  "url": "https://www.moma.org/collection/works/79766",
+  "museum": "뉴욕 현대미술관(MoMA)"
+ },
+ "INTP": {
+  "url": "https://collections.lacma.org/object/31931",
+  "museum": "LA 카운티 미술관(LACMA)"
+ },
+ "ENTJ": {
+  "url": "https://www.moma.org/collection/works/79809",
+  "museum": "뉴욕 현대미술관(MoMA)"
+ }
+};
+
 /* ===================== 상태 ===================== */
 let current = 0;
 let answers = []; // 각 질문에 0(앞 글자) 또는 1(뒷 글자)
@@ -477,7 +559,16 @@ function renderResult(type, stat) {
   $("rWork").textContent = `대표작 ${p.work}`;
   $("rDesc").textContent = p.desc;
   $("rTraits").innerHTML = p.traits.map(([k, v]) => `<li><b>${k}</b>${v}</li>`).join("");
-  paint($("rCanvas"), p.palette, typeIndex + 3, false);
+  const artBox = $("rArt"), extra = $("rArtExtra");
+  if (ART[type]) {
+    artBox.innerHTML = `<div class="frame real"><img src="${ART[type].src}" alt="${p.name}, ${p.work}"></div>`;
+    extra.innerHTML = `<p class="credit">이미지: <a href="${ART[type].source}" target="_blank" rel="noopener">Wikimedia Commons</a> (퍼블릭 도메인)</p>`;
+  } else {
+    artBox.innerHTML = '<div class="frame" style="margin:0 auto"><div class="canvas" id="rCanvas"></div></div>';
+    paint($("rCanvas"), p.palette, typeIndex + 3, false);
+    const L = ART_LINKS[type];
+    extra.innerHTML = L ? `<p class="art-note">이 작품은 아직 저작권 보호 기간이라 그림 대신 색감만 담았어요.<br><a class="art-link" href="${L.url}" target="_blank" rel="noopener">${L.museum}에서 진짜 작품 보기 →</a></p>` : "";
+  }
 
   // 성향 분석 막대 (직접 테스트한 경우에만)
   const axesWrap = $("rAxes");
@@ -515,7 +606,8 @@ function renderResult(type, stat) {
     </div>`).join("");
   document.querySelectorAll(".g-thumb").forEach(el => {
     const t = Object.keys(PAINTERS)[+el.dataset.i];
-    paint(el, PAINTERS[t].palette, +el.dataset.i + 3, true);
+    if (ART[t]) el.innerHTML = `<img src="${ART[t].src}" alt="" loading="lazy">`;
+    else paint(el, PAINTERS[t].palette, +el.dataset.i + 3, true);
   });
   document.querySelectorAll(".g-item").forEach(g => g.onclick = () => openType(g.dataset.type));
 
